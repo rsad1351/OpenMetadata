@@ -49,15 +49,28 @@ function removeObjectByKey(obj, keyToRemove) {
 
 async function parseSchema(filePath, destPath, shouldDereference = false) {
   try {
+    console.log('================================');
+    console.log('START', filePath);
+
     const fileDir = `${cwd}/${path.dirname(filePath)}`;
     const fileName = path.basename(filePath);
+
     process.chdir(fileDir);
 
+    console.log('PARSE', fileName);
     let parsedSchema = await parser.parse(fileName);
+    console.log('PARSE OK');
+
     if (shouldDereference || fileName.startsWith('dbt')) {
+      console.log('DEREFERENCE');
       parsedSchema = await parser.dereference(parsedSchema);
+      console.log('DEREFERENCE OK');
     }
+
+    console.log('BUNDLE');
     const api = await parser.bundle(parsedSchema);
+    console.log('BUNDLE OK');
+
     const dirname = `${cwd}/${path.dirname(destPath)}`;
     const updatedAPIWithoutID = removeObjectByKey(api, '$id');
 
@@ -65,15 +78,21 @@ async function parseSchema(filePath, destPath, shouldDereference = false) {
       try {
         fs.mkdirSync(dirname, { recursive: true });
       } catch (err) {
-        console.log(err);
+        console.error('FAILED:', filePath);
+        console.error(err);
+        throw err;
       }
     }
+    console.log('WRITE TO:', destPath);
+    console.log('FULL PATH:', `${cwd}/${destPath}`);
     fs.writeFileSync(
       `${cwd}/${destPath}`,
       JSON.stringify(updatedAPIWithoutID, null, 2)
     );
   } catch (err) {
-    console.log(err);
+    console.error('FAILED:', filePath);
+    console.error(err);
+    throw err;
   } finally {
     process.chdir(cwd);
   }
@@ -92,7 +111,8 @@ async function traverseDirectory(
     if (fs.statSync(Absolute).isDirectory()) {
       await traverseDirectory(Absolute, playDir, destDir, shouldDereference);
     } else {
-      const name = Absolute.replace(playDir, destDir);
+      const relativePath = path.relative(playDir, Absolute);
+      const name = path.join(destDir, relativePath);
       await parseSchema(Absolute, name, shouldDereference);
     }
   }
@@ -101,6 +121,10 @@ async function traverseDirectory(
 // Function to copy source files
 function copySourceFiles(rootDir) {
   try {
+    console.log('cwd =', process.cwd());
+    console.log('schemaDir =', schemaDir);
+    console.log('absolute =', require('path').resolve(schemaDir));
+    console.log('exists =', fs.existsSync(schemaDir));
     fse.copySync(schemaDir, `${rootDir}/schema`);
   } catch (err) {
     console.error(err);
@@ -109,6 +133,7 @@ function copySourceFiles(rootDir) {
 
 // Main function to handle schema parsing
 async function main(rootDir, srcDir, destDir, shouldDereference = false) {
+  console.log('MAIN:', rootDir, srcDir);
   const playDir = `${rootDir}/${srcDir}`;
 
   try {
@@ -121,7 +146,8 @@ async function main(rootDir, srcDir, destDir, shouldDereference = false) {
 
     await traverseDirectory(playDir, playDir, destDir, shouldDereference);
   } catch (err) {
-    console.log(err);
+    console.error(err);
+    throw err;
   } finally {
     // Cleanup: Remove the temporary directory
     if (fs.existsSync(rootDir)) {
@@ -186,6 +212,8 @@ async function parseApplicationSchemas() {
 // Execute the parsing for connection and ingestion schemas
 async function runParsers() {
   // For connection schemas
+  console.log('STEP 1');
+
   await main(
     'connTemp',
     'schema/entity/services/connections',
@@ -193,18 +221,23 @@ async function runParsers() {
     true
   );
 
-  // For ingestion schemas (with dereferencing for dbt schemas)
+  console.log('STEP 2');
+
   await main(
     'ingestionTemp',
     'schema/metadataIngestion',
     'src/jsons/ingestionSchemas'
   );
 
+  console.log('STEP 3');
+
   await main(
     'workflowTemp',
     'schema/governance/workflows/elements/nodes',
     'src/jsons/governanceSchemas'
   );
+
+  console.log('STEP 4');
 
   // Parse Application schemas
   await parseApplicationSchemas();
