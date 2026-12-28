@@ -43,12 +43,13 @@ public final class EntityExtensionCollationAlignment {
   private static final Pattern MYSQL_NAME = Pattern.compile("[a-z0-9_]+");
   private static final String COLUMN_STATE_QUERY =
       """
-      SELECT c.COLLATION_NAME, t.TABLE_COLLATION, tc.CHARACTER_SET_NAME,
+      SELECT c.COLLATION_NAME, t.TABLE_COLLATION,
+             COALESCE(tc.CHARACTER_SET_NAME, SUBSTRING_INDEX(t.TABLE_COLLATION, '_', 1)),
              ROUND((t.DATA_LENGTH + t.INDEX_LENGTH) / 1024 / 1024 / 1024, 1)
       FROM information_schema.COLUMNS c
       JOIN information_schema.TABLES t
         ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME
-      JOIN information_schema.COLLATIONS tc ON tc.COLLATION_NAME = t.TABLE_COLLATION
+      LEFT JOIN information_schema.COLLATIONS tc ON tc.COLLATION_NAME = t.TABLE_COLLATION
       WHERE c.TABLE_SCHEMA = DATABASE()
         AND c.TABLE_NAME = 'entity_extension'
         AND c.COLUMN_NAME = 'extension'

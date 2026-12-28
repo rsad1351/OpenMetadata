@@ -4,12 +4,15 @@ import com.codahale.metrics.NoopMetricRegistry;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jdbi3.JdbiFactory;
+import java.util.Locale;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.statement.SqlStatements;
+import org.jdbi.v3.core.statement.TemplateEngine;
 import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 import org.jdbi.v3.sqlobject.SqlObjects;
 import org.openmetadata.service.jdbi3.HikariCPDataSourceFactory;
 import org.openmetadata.service.jdbi3.locator.ConnectionAwareAnnotationSqlLocator;
+import org.openmetadata.service.jdbi3.locator.ConnectionType;
 import org.openmetadata.service.resources.settings.SettingsSnapshotTransactionHandler;
 import org.openmetadata.service.util.RestUtil;
 
@@ -35,6 +38,7 @@ public class JdbiUtils {
         .setSqlLocator(new ConnectionAwareAnnotationSqlLocator(dbFactory.getDriverClass()));
     configureStatements(jdbiInstance, dbFactory);
 
+    configureDatabaseDialect(jdbiInstance, dbFactory);
     return jdbiInstance;
   }
 
@@ -60,6 +64,7 @@ public class JdbiUtils {
     // (ADR:2026-10-14-ops-commands-run-without-the-request-query-timeout).
     jdbiInstance.getConfig(SqlStatements.class).setUnusedBindingAllowed(true);
 
+    configureDatabaseDialect(jdbiInstance, dbFactory);
     return jdbiInstance;
   }
 
@@ -69,6 +74,26 @@ public class JdbiUtils {
     if (dbFactory instanceof HikariCPDataSourceFactory hikariFactory) {
       statements.setQueryTimeout(hikariFactory.getQueryTimeoutSeconds());
     }
+  }
+
+  // MariaDB uses the MySQL driver in both the API and migration processes.
+  private static void configureDatabaseDialect(Jdbi jdbi, DataSourceFactory dbFactory) {
+    if (ConnectionType.from(dbFactory.getDriverClass()) != ConnectionType.MYSQL) {
+      return;
+    }
+    String version =
+        jdbi.withHandle(handle -> handle.createQuery("SELECT VERSION()").mapTo(String.class).one());
+    if (!version.toLowerCase(Locale.ROOT).contains("mariadb")) {
+      return;
+    }
+    SqlStatements statements = jdbi.getConfig(SqlStatements.class);
+    TemplateEngine delegate = statements.getTemplateEngine();
+    String collation =
+        jdbi.withHandle(
+            handle -> handle.createQuery("SELECT @@collation_database").mapTo(String.class).one());
+    statements.setTemplateEngine(
+        (template, context) ->
+            MariaDbSqlDialect.rewrite(delegate.render(template, context), collation));
   }
 
   public static int getOffset(String offset) {
