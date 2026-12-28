@@ -11,20 +11,25 @@
  *  limitations under the License.
  */
 import type { DateTimeWidgetProps } from '@react-awesome-query-builder/ui';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import i18next from 'i18next';
+import { I18nProvider } from 'react-aria-components';
+import { getDateLocale } from '../date-time/dateLocale';
 import OMDateWidget from './OMDateWidget';
 
 const renderWidget = (props: Partial<DateTimeWidgetProps> = {}) =>
   render(
-    <OMDateWidget
-      {...({
-        delta: 0,
-        fieldType: 'datetime',
-        setValue: jest.fn(),
-        value: '',
-        ...props,
-      } as unknown as DateTimeWidgetProps)}
-    />
+    <I18nProvider locale={getDateLocale() ?? 'en-US'}>
+      <OMDateWidget
+        {...({
+          delta: 0,
+          fieldType: 'datetime',
+          setValue: jest.fn(),
+          value: '',
+          ...props,
+        } as unknown as DateTimeWidgetProps)}
+      />
+    </I18nProvider>
   );
 
 describe('OMDateWidget', () => {
@@ -45,4 +50,26 @@ describe('OMDateWidget', () => {
 
     expect(screen.getByTestId('query-date-value-1')).toBeInTheDocument();
   });
+});
+
+it('renders a Persian day while keeping Gregorian date and seconds in search values', () => {
+  const language = i18next.language;
+  const setValue = jest.fn();
+
+  try {
+    i18next.language = 'pr-PR';
+    const { container } = renderWidget({
+      value: '2025-03-21 12:34:56',
+      setValue,
+    });
+
+    expect(container).toHaveTextContent('۱۴۰۴');
+    expect(container).not.toHaveTextContent('2025');
+    fireEvent.change(screen.getByLabelText('label.time'), {
+      target: { value: '14:15:16' },
+    });
+    expect(setValue).toHaveBeenCalledWith('2025-03-21 14:15:16');
+  } finally {
+    i18next.language = language;
+  }
 });

@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../utils/date-time/dateLocale';
 import {
   Button,
   DatePicker,
@@ -93,7 +94,7 @@ const LineageTimeFilter: FC<LineageTimeFilterProps> = ({
     if (isPointInTime && endTime !== undefined) {
       return t('label.as-of-date', {
         date: DateTime.fromMillis(endTime)
-          .setLocale(i18n.language)
+          .setLocale(getDateLocale(i18n.language))
           .toFormat('LLL d, yyyy'),
       });
     }
@@ -101,7 +102,7 @@ const LineageTimeFilter: FC<LineageTimeFilterProps> = ({
       ts === undefined
         ? ''
         : DateTime.fromMillis(ts)
-            .setLocale(i18n.language)
+            .setLocale(getDateLocale(i18n.language))
             .toFormat('LLL d, yyyy');
     const startLabel = formatPart(startTime);
     const endLabel = formatPart(endTime);

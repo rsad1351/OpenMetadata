@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../../utils/date-time/dateLocale';
 import { TFunction } from 'i18next';
 import { castArray, compact } from 'lodash';
 import { DateTime } from 'luxon';
@@ -508,12 +509,18 @@ const INBOX_DATE_FORMAT = 'LLL d, yyyy';
 // Task timeline timestamp in the design format, e.g. "May 13, 2026, 08:45 PM".
 export const formatInboxDateTime = (timestamp?: number): string =>
   timestamp
-    ? DateTime.fromMillis(timestamp).toFormat(INBOX_DATE_TIME_FORMAT)
+    ? DateTime.fromMillis(timestamp, { locale: getDateLocale() }).toFormat(
+        INBOX_DATE_TIME_FORMAT
+      )
     : '';
 
 // Date-only variant, e.g. "May 13, 2026" or "Oct 8, 2026".
 export const formatInboxDate = (timestamp?: number): string =>
-  timestamp ? DateTime.fromMillis(timestamp).toFormat(INBOX_DATE_FORMAT) : '';
+  timestamp
+    ? DateTime.fromMillis(timestamp, { locale: getDateLocale() }).toFormat(
+        INBOX_DATE_FORMAT
+      )
+    : '';
 
 // Task statuses that keep a task in the server-side "Open" bucket, mirroring
 // TaskBucketSql.SHARED_OPEN_STATUSES on the backend.

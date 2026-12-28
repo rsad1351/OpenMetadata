@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../../../../../utils/date-time/dateLocale';
 import {
   BadgeWithDot,
   Box,
@@ -98,11 +99,12 @@ const AnnouncementBannerPreview = ({
           className="tw:text-tertiary"
           data-testid="announcement-preview-window"
           size="text-xs">
-          {`${DateTime.fromMillis(startTime).toLocaleString(
-            DateTime.DATE_MED
-          )} → ${DateTime.fromMillis(endTime).toLocaleString(
-            DateTime.DATE_MED
-          )}`}
+          {`${DateTime.fromMillis(startTime, {
+            locale: getDateLocale(),
+          }).toLocaleString(DateTime.DATE_MED)} → ${DateTime.fromMillis(
+            endTime,
+            { locale: getDateLocale() }
+          ).toLocaleString(DateTime.DATE_MED)}`}
         </Typography>
       )}
       <Typography className="tw:text-tertiary" size="text-xs">

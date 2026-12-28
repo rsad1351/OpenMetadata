@@ -31,7 +31,7 @@ test.describe('Verify RTL Layout for landing page', () => {
     await page.getByTestId('language-selector-button').click();
     await Promise.all([
       page.waitForEvent('load'),
-      page.getByRole('menu').locator('[data-key="he-HE"]').click(),
+      page.getByRole('menu').getByRole('menuitem', { name: 'فارسی - FA' }).click(),
     ]);
     // The landing header's own domain control went with the header; the navbar
     // one is on every page now, home included.
@@ -41,11 +41,11 @@ test.describe('Verify RTL Layout for landing page', () => {
     // root, which also carries the globe icon and its popover, so an exact
     // match is asserting more than the label.
     await expect(page.getByTestId('domain-dropdown')).toContainText(
-      'כל הדומיינים',
+      'همه دامنه‌ها',
       { timeout: ACTION_TIMEOUT }
     );
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'he-HE');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
     await expect
       .poll(
         async () =>
@@ -56,7 +56,7 @@ test.describe('Verify RTL Layout for landing page', () => {
 
   // Replaces a Data Assets widget check: that widget is excluded from the
   // landing page now, and nothing on the page exposes per-service tiles. The
-  // Hebrew-locale assertion that mattered — the landing page's own widgets
+  // Persian-locale assertion that mattered — the landing page's own widgets
   // render translated — moves onto the topic cards that took its place.
   test('Verify landing page widgets render under an RTL locale', async ({
     page,
@@ -68,7 +68,7 @@ test.describe('Verify RTL Layout for landing page', () => {
       'KnowledgePanel.DataEstate'
     );
 
-    await expect(dataEstateWidget).toContainText('נכסי הנתונים שלך');
+    await expect(dataEstateWidget).toContainText('دارایی داده‌های شما');
     await expect(
       dataEstateWidget.getByTestId('data-estate-total')
     ).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('Verify RTL Layout for landing page', () => {
 
     const entityName = table.entityResponseData?.['displayName'];
 
-    await followEntity(page, table.endpoint, 'בטל מעקב');
+    await followEntity(page, table.endpoint, 'دنبال نکردن');
     await validateFollowedEntityToWidget(page, entityName ?? '', true);
   });
 });

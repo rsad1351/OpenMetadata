@@ -10,6 +10,11 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import i18next from 'i18next';
+import {
+  getDaysCount,
+  getTimestampLabel,
+} from '../../../utils/DatePickerMenuUtils';
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -233,4 +238,18 @@ describe('DatePickerMenu', () => {
     expect(screen.getByText('Select date')).toHaveClass('tw:text-disabled');
     expect(screen.queryByTestId('clear-date-picker')).not.toBeInTheDocument();
   });
+});
+
+it('localizes a range across Nowruz without changing the day count', () => {
+  const language = i18next.language;
+
+  try {
+    i18next.language = 'pr-PR';
+    expect(getTimestampLabel('2025-03-20', '2025-03-21', true)).toBe(
+      '۱۴۰۳-۱۲-۳۰ -> ۱۴۰۴-۰۱-۰۱'
+    );
+    expect(getDaysCount('2025-03-20', '2025-03-21')).toBe(1);
+  } finally {
+    i18next.language = language;
+  }
 });

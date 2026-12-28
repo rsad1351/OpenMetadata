@@ -89,4 +89,55 @@ test.describe('Language Override Tests', () => {
       profileDropdown.getByText('Abmelden', { exact: true })
     ).not.toBeVisible();
   });
+
+  test('Persian selection persists after reload and switches back to English', async ({
+    germanLocalePage: page,
+  }) => {
+    await redirectToHomePage(page);
+
+    const languageSelector = page.getByTestId('language-selector-button');
+
+    await expect(languageSelector).toContainText('EN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+    await languageSelector.click();
+
+    const menu = page.getByRole('menu').filter({
+      has: page.getByRole('menuitem', { name: 'English - EN', exact: true }),
+    });
+
+    await expect(menu.getByRole('menuitem')).toHaveCount(2);
+
+    await Promise.all([
+      page.waitForEvent('load'),
+      menu.getByRole('menuitem', { name: 'فارسی - FA' }).click(),
+    ]);
+
+    await expect(languageSelector).toContainText('FA');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await page.reload();
+
+    await expect(languageSelector).toContainText('FA');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await languageSelector.click();
+
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('menuitem', { name: 'English - EN' }).click(),
+    ]);
+
+    await expect(languageSelector).toContainText('EN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+    await page.reload();
+
+    await expect(languageSelector).toContainText('EN');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  });
 });

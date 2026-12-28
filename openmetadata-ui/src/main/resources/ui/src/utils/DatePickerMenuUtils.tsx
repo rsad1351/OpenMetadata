@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { localizeIsoDays } from './date-time/dateLocale';
 import { t } from './i18next/LocalUtil';
 
 export const CUSTOM_DATE_RANGE_KEY = 'customRange';
@@ -20,7 +21,7 @@ export const getTimestampLabel = (
   showSelectedCustomRange?: boolean
 ) => {
   if (showSelectedCustomRange) {
-    return `${startDate} -> ${endDate}`;
+    return localizeIsoDays(`${startDate} -> ${endDate}`);
   }
 
   return t('label.custom-range');

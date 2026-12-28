@@ -2198,23 +2198,23 @@ test.describe('Glossary tests', () => {
         );
       });
 
-      await test.step('Change application language to German', async () => {
+      await test.step('Change application language to Persian', async () => {
         await waitForAllLoadersToDisappear(page);
 
         const languageDropdown = page.getByTestId('language-selector-button');
         await expect(languageDropdown).toContainText('EN');
         await languageDropdown.click();
 
-        const germanOption = page.getByRole('menuitem', {
-          name: 'Deutsch - DE',
+        const persianOption = page.getByRole('menuitem', {
+          name: 'فارسی - FA',
         });
-        await expect(germanOption).toBeVisible();
+        await expect(persianOption).toBeVisible();
 
         // NavBar calls navigate(0) after language change, which triggers a
         // full-page reload followed by a client-side navigation to the
         // selected glossary. Wait for both to settle before proceeding.
         const reloadPromise = page.waitForEvent('domcontentloaded');
-        await germanOption.click();
+        await persianOption.click();
         await reloadPromise;
         await waitForAllLoadersToDisappear(page);
 
@@ -2242,7 +2242,7 @@ test.describe('Glossary tests', () => {
         await waitForAllLoadersToDisappear(page);
 
         const languageDropdown = page.getByTestId('language-selector-button');
-        await expect(languageDropdown).toContainText('DE');
+        await expect(languageDropdown).toContainText('FA');
         await languageDropdown.click();
 
         const englishOption = page.getByRole('menuitem', {

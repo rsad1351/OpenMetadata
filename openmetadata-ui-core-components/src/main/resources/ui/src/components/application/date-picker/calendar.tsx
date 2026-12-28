@@ -19,6 +19,7 @@ import {
   CalendarHeaderCell as AriaCalendarHeaderCell,
   CalendarStateContext as AriaCalendarStateContext,
   Heading as AriaHeading,
+  useLocale,
   useSlottedContext,
 } from 'react-aria-components';
 import { Button } from '@/components/base/buttons/button';
@@ -83,6 +84,8 @@ export const Calendar = ({
   ...props
 }: CalendarProps) => {
   const { t } = useCoreTranslation();
+  const { locale } = useLocale();
+  const weekdayLength = locale.split('-')[0] === 'fa' ? 1 : 2;
   const context = useSlottedContext(AriaCalendarContext)!;
 
   const ContextWrapper = context ? Fragment : CalendarContextProvider;
@@ -115,7 +118,7 @@ export const Calendar = ({
             {(day) => (
               <AriaCalendarHeaderCell className="tw:p-0">
                 <div className="tw:flex tw:size-10 tw:items-center tw:justify-center tw:text-sm tw:font-medium tw:text-secondary">
-                  {day.slice(0, 2)}
+                  {day.slice(0, weekdayLength)}
                 </div>
               </AriaCalendarHeaderCell>
             )}

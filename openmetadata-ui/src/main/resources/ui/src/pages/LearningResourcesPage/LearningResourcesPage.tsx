@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../../utils/date-time/dateLocale';
 import {
   Badge,
   Box,
@@ -288,7 +289,9 @@ export const LearningResourcesPage: React.FC = () => {
         return (
           <Typography as="span" className="tw:text-tertiary" size="text-sm">
             {record.updatedAt
-              ? DateTime.fromMillis(record.updatedAt).toFormat('LLL d, yyyy')
+              ? DateTime.fromMillis(record.updatedAt, {
+                  locale: getDateLocale(),
+                }).toFormat('LLL d, yyyy')
               : '-'}
           </Typography>
         );

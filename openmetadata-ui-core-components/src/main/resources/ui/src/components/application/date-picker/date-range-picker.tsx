@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
+  CalendarDate,
   endOfMonth,
   endOfWeek,
   getLocalTimeZone,
+  PersianCalendar,
   startOfMonth,
   startOfWeek,
+  toCalendar,
   today,
 } from '@internationalized/date';
 import { useControlledState } from '@react-stately/utils';
@@ -30,60 +33,72 @@ import { RangePresetButton } from './range-preset';
 
 export const getDateRangePresets = (
   locale: string,
-  now = today(getLocalTimeZone())
-) => ({
-  today: { label: 'Today', value: { start: now, end: now } },
-  yesterday: {
-    label: 'Yesterday',
-    value: {
-      start: now.subtract({ days: 1 }),
-      end: now.subtract({ days: 1 }),
+  reference = today(getLocalTimeZone())
+) => {
+  const isPersian = locale.split('-')[0] === 'fa';
+  const now = isPersian
+    ? toCalendar(reference, new PersianCalendar())
+    : reference;
+  const previousMonth = now.subtract({ months: 1 });
+  const previousYear = now.subtract({ years: 1 });
+
+  return {
+    today: {
+      label: isPersian ? 'امروز' : 'Today',
+      value: { start: now, end: now },
     },
-  },
-  thisWeek: {
-    label: 'This week',
-    value: { start: startOfWeek(now, locale), end: endOfWeek(now, locale) },
-  },
-  lastWeek: {
-    label: 'Last week',
-    value: {
-      start: startOfWeek(now, locale).subtract({ weeks: 1 }),
-      end: endOfWeek(now, locale).subtract({ weeks: 1 }),
+    yesterday: {
+      label: isPersian ? 'دیروز' : 'Yesterday',
+      value: {
+        start: now.subtract({ days: 1 }),
+        end: now.subtract({ days: 1 }),
+      },
     },
-  },
-  thisMonth: {
-    label: 'This month',
-    value: { start: startOfMonth(now), end: endOfMonth(now) },
-  },
-  lastMonth: {
-    label: 'Last month',
-    value: {
-      start: startOfMonth(now).subtract({ months: 1 }),
-      end: endOfMonth(now).subtract({ months: 1 }),
+    thisWeek: {
+      label: isPersian ? 'این هفته' : 'This week',
+      value: { start: startOfWeek(now, locale), end: endOfWeek(now, locale) },
     },
-  },
-  thisYear: {
-    label: 'This year',
-    value: {
-      start: startOfMonth(now.set({ month: 1 })),
-      end: endOfMonth(now.set({ month: 12 })),
+    lastWeek: {
+      label: isPersian ? 'هفتهٔ گذشته' : 'Last week',
+      value: {
+        start: startOfWeek(now, locale).subtract({ weeks: 1 }),
+        end: endOfWeek(now, locale).subtract({ weeks: 1 }),
+      },
     },
-  },
-  lastYear: {
-    label: 'Last year',
-    value: {
-      start: startOfMonth(now.set({ month: 1 }).subtract({ years: 1 })),
-      end: endOfMonth(now.set({ month: 12 }).subtract({ years: 1 })),
+    thisMonth: {
+      label: isPersian ? 'این ماه' : 'This month',
+      value: { start: startOfMonth(now), end: endOfMonth(now) },
     },
-  },
-  allTime: {
-    label: 'All time',
-    value: {
-      start: now.set({ year: 2000, month: 1, day: 1 }),
-      end: now,
+    lastMonth: {
+      label: isPersian ? 'ماه گذشته' : 'Last month',
+      value: {
+        start: startOfMonth(previousMonth),
+        end: endOfMonth(previousMonth),
+      },
     },
-  },
-});
+    thisYear: {
+      label: isPersian ? 'امسال' : 'This year',
+      value: {
+        start: startOfMonth(now.set({ month: 1 })),
+        end: endOfMonth(now.set({ month: 12 })),
+      },
+    },
+    lastYear: {
+      label: isPersian ? 'سال گذشته' : 'Last year',
+      value: {
+        start: startOfMonth(previousYear.set({ month: 1 })),
+        end: endOfMonth(previousYear.set({ month: 12 })),
+      },
+    },
+    allTime: {
+      label: isPersian ? 'همهٔ زمان‌ها' : 'All time',
+      value: {
+        start: new CalendarDate(2000, 1, 1),
+        end: now,
+      },
+    },
+  };
+};
 
 export type DateRangePresetKey = keyof ReturnType<typeof getDateRangePresets>;
 
@@ -228,7 +243,7 @@ export const DateRangePicker = ({
                         onCancel?.();
                         close();
                       }}>
-                      Cancel
+                      {t('label.cancel', 'Cancel')}
                     </Button>
                     <Button
                       color="primary"
@@ -237,7 +252,7 @@ export const DateRangePicker = ({
                         onApply?.(presetKey);
                         close();
                       }}>
-                      Apply
+                      {t('label.apply', 'Apply')}
                     </Button>
                   </div>
                 </div>

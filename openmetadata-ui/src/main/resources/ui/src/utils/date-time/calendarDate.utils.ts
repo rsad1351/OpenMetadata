@@ -68,3 +68,21 @@ export const getPastDaysRange = (days: number) => {
     endTs: dateValueToMillis(todayValue.add({ days: 1 })) - 1,
   };
 };
+
+// Convert the picked calendar day before constructing a Gregorian Luxon value.
+// UTC keeps this conversion independent of the user's local time zone.
+export const toGregorianParts = (
+  date: Pick<PickerDateValue, 'year' | 'month' | 'day' | 'calendar' | 'toDate'>
+) => {
+  if (date.calendar?.identifier === 'persian') {
+    const day = date.toDate('UTC');
+
+    return {
+      year: day.getUTCFullYear(),
+      month: day.getUTCMonth() + 1,
+      day: day.getUTCDate(),
+    };
+  }
+
+  return { year: date.year, month: date.month, day: date.day };
+};

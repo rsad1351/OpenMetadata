@@ -11,7 +11,8 @@
  *  limitations under the License.
  */
 import { render, screen } from '@testing-library/react';
-import { formatLogPart } from './LogViewerModal.utils';
+import i18next from 'i18next';
+import { formatLogPart, formatLogTimestamp } from './LogViewerModal.utils';
 
 describe('formatLogPart', () => {
   it('colours the timestamp, level, and logger of an OpenMetadata log line', () => {
@@ -67,4 +68,23 @@ describe('formatLogPart', () => {
 
     expect(formatLogPart(line)).toBe(line);
   });
+});
+
+it('localizes log headers without rewriting message text or changing the time', () => {
+  const language = i18next.language;
+
+  try {
+    i18next.language = 'pr-PR';
+    const line = '[2025-03-21 12:34:56] INFO  {x:y:1} - file 2025-03-21';
+    const { container } = render(<>{formatLogPart(line)}</>);
+
+    expect(container.textContent).toBe(
+      '[۱۴۰۴-۰۱-۰۱ 12:34:56] INFO  {x:y:1} - file 2025-03-21'
+    );
+    expect(formatLogTimestamp('time="2025-03-20T23:59:59Z"')).toBe(
+      'time="۱۴۰۳-۱۲-۳۰T23:59:59Z"'
+    );
+  } finally {
+    i18next.language = language;
+  }
 });

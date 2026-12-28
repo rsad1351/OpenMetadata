@@ -49,7 +49,8 @@ import {
   LogViewerModalProps,
   LogViewerScrollValues,
 } from './LogViewerModal.interface';
-import { formatLogPart } from './LogViewerModal.utils';
+import { isPersianDateLocale } from '../../../utils/date-time/dateLocale';
+import { formatLogPart, formatLogTimestamp } from './LogViewerModal.utils';
 import LogViewerToolbarToggle from './LogViewerToolbarToggle.component';
 import { useLogAutoFollow } from './useLogAutoFollow';
 
@@ -355,7 +356,13 @@ const LogViewerBody: FunctionComponent<LogViewerBodyProps> = ({
         enableSearch={false}
         extraLines={1}
         follow={resolvedFollow}
-        formatPart={colorize ? formatLogPart : undefined}
+        formatPart={
+          colorize
+            ? formatLogPart
+            : isPersianDateLocale()
+            ? formatLogTimestamp
+            : undefined
+        }
         ref={lazyLogRef}
         rowHeight={25}
         text={filteredLogs}

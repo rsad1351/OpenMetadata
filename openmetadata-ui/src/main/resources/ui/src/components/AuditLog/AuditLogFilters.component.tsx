@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../utils/date-time/dateLocale';
 import { Box } from '@openmetadata/ui-core-components';
 
 import { debounce } from 'lodash';
@@ -184,9 +185,11 @@ const AuditLogFilters: FC<AuditLogFiltersProps> = ({
         dateRange.startTs &&
         dateRange.endTs
       ) {
-        label = `${DateTime.fromMillis(dateRange.startTs).toFormat(
-          'yyyy-MM-dd'
-        )} -> ${DateTime.fromMillis(dateRange.endTs).toFormat('yyyy-MM-dd')}`;
+        label = `${DateTime.fromMillis(dateRange.startTs, {
+          locale: getDateLocale(),
+        }).toFormat('yyyy-MM-dd')} -> ${DateTime.fromMillis(dateRange.endTs, {
+          locale: getDateLocale(),
+        }).toFormat('yyyy-MM-dd')}`;
       }
 
       const newFilter: AuditLogActiveFilter = {

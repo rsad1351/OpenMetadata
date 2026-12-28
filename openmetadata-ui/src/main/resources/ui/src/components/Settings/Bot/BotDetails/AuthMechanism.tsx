@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../../utils/date-time/dateLocale';
 import {
   Box,
   Button,
@@ -75,10 +76,10 @@ const AuthMechanism: FC<Props> = ({
   const tokenCreatedOnLabel = useMemo(() => {
     const issuedAtMs = getTokenIssuedAtMs(JWTToken);
     if (issuedAtMs) {
-      return new Date(issuedAtMs).toLocaleString();
+      return new Date(issuedAtMs).toLocaleString(getDateLocale());
     }
     if (botData?.updatedAt) {
-      return new Date(botData.updatedAt).toLocaleString();
+      return new Date(botData.updatedAt).toLocaleString(getDateLocale());
     }
 
     return '';

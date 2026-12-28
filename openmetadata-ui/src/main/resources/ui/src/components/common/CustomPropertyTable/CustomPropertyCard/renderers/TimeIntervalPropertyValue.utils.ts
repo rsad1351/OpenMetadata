@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../../../../../utils/date-time/dateLocale';
 import { DateTime, Duration } from 'luxon';
 
 export type TimeIntervalStatus = 'upcoming' | 'ongoing' | 'ended';
@@ -141,18 +142,21 @@ export const formatIntervalDate = (
   locale: string
 ) =>
   DateTime.fromMillis(ms, { zone })
-    .setLocale(locale)
+    .setLocale(getDateLocale(locale))
     .toFormat('ccc, d LLL yyyy');
 
 export const formatIntervalTime = (
   ms: number,
   zone: TimeIntervalZone,
   locale: string
-) => DateTime.fromMillis(ms, { zone }).setLocale(locale).toFormat('HH:mm ZZZZ');
+) =>
+  DateTime.fromMillis(ms, { zone })
+    .setLocale(getDateLocale(locale))
+    .toFormat('HH:mm ZZZZ');
 
 export const formatIntervalTooltip = (ms: number, locale: string) =>
   `UTC ${DateTime.fromMillis(ms, { zone: 'utc' })
-    .setLocale(locale)
+    .setLocale(getDateLocale(locale))
     .toFormat('ccc, d LLL yyyy, HH:mm')} · ${ms}`;
 
 const EPOCH_MS_PATTERN = /^\d+$/;
@@ -251,7 +255,7 @@ export const getIntervalDurationMs = (start?: number, end?: number) =>
  * Intl falls back to a "GMT+5:30" abbreviation that only repeats the offset.
  */
 export const getZoneLabel = (locale: string, zone?: string) => {
-  const now = DateTime.local({ zone }).setLocale(locale);
+  const now = DateTime.local({ zone }).setLocale(getDateLocale(locale));
   const offset = `UTC${now.toFormat('Z')}`;
   const abbreviation = now.offsetNameShort;
 

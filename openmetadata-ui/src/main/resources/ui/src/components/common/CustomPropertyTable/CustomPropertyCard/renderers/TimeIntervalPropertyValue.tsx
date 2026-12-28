@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { toGregorianParts } from '../../../../../utils/date-time/calendarDate.utils';
 import { CalendarDate } from '@internationalized/date';
 import {
   BadgeWithDot,
@@ -449,9 +450,7 @@ const IntervalCalendarPanel = ({
     const mergeDate = (date: CalendarDateValue, time?: DateTimeParts) =>
       fromDateTimeParts(
         {
-          year: date.year,
-          month: date.month,
-          day: date.day,
+          ...toGregorianParts(date),
           hour: time?.hour ?? 0,
           minute: time?.minute ?? 0,
           second: time?.second ?? 0,

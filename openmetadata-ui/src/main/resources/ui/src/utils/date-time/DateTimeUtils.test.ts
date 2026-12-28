@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 import { Settings } from 'luxon';
+import i18next from '../i18next/LocalUtil';
 import {
   calculateInterval,
   convertMillisecondsToHumanReadableFormat,
@@ -57,6 +58,25 @@ describe('DateTimeUtils tests', () => {
   afterAll(() => {
     Settings.defaultLocale = systemLocale;
     Settings.defaultZone = systemZoneName;
+  });
+
+  it('switches display calendars across Nowruz without changing the timestamp', () => {
+    const language = i18next.language;
+    const nowruz = Date.UTC(2025, 2, 21);
+
+    try {
+      i18next.language = 'pr-PR';
+      expect(customFormatDateTime(nowruz - 1, 'yyyy-MM-dd')).toBe('۱۴۰۳-۱۲-۳۰');
+      expect(customFormatDateTime(nowruz, 'yyyy-MM-dd')).toBe('۱۴۰۴-۰۱-۰۱');
+      expect(formatDate(nowruz, true)).toContain('فروردین');
+      expect(formatMonth(nowruz - 1)).toBe('اسفند');
+      expect(formatDateTimeLong(nowruz)).toContain('۱۴۰۴');
+      expect(formatDateTime(nowruz)).toContain('فروردین');
+      i18next.language = 'en-US';
+      expect(customFormatDateTime(nowruz, 'yyyy-MM-dd')).toBe('2025-03-21');
+    } finally {
+      i18next.language = language;
+    }
   });
 
   it(`formatDateTime should format date and time with UTC offset by default`, () => {

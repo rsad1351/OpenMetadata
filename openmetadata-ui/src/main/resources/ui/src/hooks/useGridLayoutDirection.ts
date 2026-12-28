@@ -17,20 +17,19 @@ import { getLanguageDirection } from '../utils/i18next/i18nextUtil';
 export const useGridLayoutDirection = (isLoading = false) => {
   const { i18n } = useTranslation();
 
+  const direction = getLanguageDirection(i18n);
+
   useEffect(() => {
-    if (!isLoading) {
-      const gridLayoutContainer = document.querySelector('.react-grid-layout');
-      const children = document.querySelectorAll('.react-grid-item');
-
-      if (gridLayoutContainer && children) {
-        // parent container should be ltr to avoid RTL issues
-        gridLayoutContainer.setAttribute('dir', 'ltr');
-
-        // children should change direction based on i18n direction
-        children.forEach((child) =>
-          child.setAttribute('dir', getLanguageDirection(i18n))
-        );
-      }
+    if (isLoading) {
+      return;
     }
-  }, [i18n, isLoading]);
+
+    // Grid coordinates stay physical while each widget follows the locale.
+    document.querySelectorAll('.react-grid-layout').forEach((grid) => {
+      grid.setAttribute('dir', 'ltr');
+      grid.querySelectorAll(':scope > .react-grid-item').forEach((item) => {
+        item.setAttribute('dir', direction);
+      });
+    });
+  }, [direction, isLoading]);
 };

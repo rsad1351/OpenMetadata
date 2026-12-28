@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../../../../utils/date-time/dateLocale';
 import { CalendarDate, getLocalTimeZone } from '@internationalized/date';
 import {
   Box,
@@ -114,9 +115,11 @@ const AccessControlAuditLogFilters: FC<AuditLogFiltersProps> = ({
     const startTs = pendingDateRange.start.toDate(tz).setHours(0, 0, 0, 0);
     const endTs = pendingDateRange.end.toDate(tz).setHours(23, 59, 59, 999);
 
-    const label = `${DateTime.fromMillis(startTs).toFormat(
-      'yyyy-MM-dd'
-    )} -> ${DateTime.fromMillis(endTs).toFormat('yyyy-MM-dd')}`;
+    const label = `${DateTime.fromMillis(startTs, {
+      locale: getDateLocale(),
+    }).toFormat('yyyy-MM-dd')} -> ${DateTime.fromMillis(endTs, {
+      locale: getDateLocale(),
+    }).toFormat('yyyy-MM-dd')}`;
 
     const newFilter: AuditLogActiveFilter = {
       category: 'time',
