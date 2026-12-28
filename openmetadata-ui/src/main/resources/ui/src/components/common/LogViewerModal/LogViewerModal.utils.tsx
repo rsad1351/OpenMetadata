@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 import { Fragment, ReactNode } from 'react';
+import { localizeIsoDays } from '../../../utils/date-time/dateLocale';
 import { LogViewerScrollValues, ScrollFacts } from './LogViewerModal.interface';
 
 // Maps a log level token to a severity bucket. The matching colours live in
@@ -38,6 +39,13 @@ const LEVEL_CLASS: Record<string, string> = {
 const LOG_LINE_REGEX =
   /^(\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\])(\s+)([A-Z]{2,})(\s+)(\{[^}]*\})?(\s*-\s*)?([\s\S]*)$/;
 
+// Restrict conversion to a recognized log header, leaving message data untouched.
+export const formatLogTimestamp = (text: string) =>
+  text.replace(
+    /^(?:\[|time=")?\d{4}-\d{2}-\d{2}(?=[T ]\d{2}:\d{2}:\d{2})/,
+    localizeIsoDays
+  );
+
 /**
  * Colourises a single LazyLog "part". When the text matches the OpenMetadata
  * log shape and carries a known level, the timestamp, level, and logger are
@@ -64,7 +72,7 @@ export const formatLogPart = (text: string): ReactNode => {
 
     result = (
       <Fragment>
-        <span className="lvm-log-ts">{timestamp}</span>
+        <span className="lvm-log-ts">{localizeIsoDays(timestamp)}</span>
         {gapBeforeLevel}
         <span className={`lvm-log-level lvm-log-level--${levelBucket}`}>
           {level}
@@ -77,7 +85,7 @@ export const formatLogPart = (text: string): ReactNode => {
     );
   }
 
-  return result;
+  return typeof result === 'string' ? formatLogTimestamp(result) : result;
 };
 
 /** How close to the end still counts as parked at the tail. */

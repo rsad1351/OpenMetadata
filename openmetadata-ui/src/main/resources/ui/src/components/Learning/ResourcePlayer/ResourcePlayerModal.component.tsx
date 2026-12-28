@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../utils/date-time/dateLocale';
 import {
   Badge,
   Box,
@@ -69,7 +70,9 @@ const getFormattedDuration = (
 
 const getFormattedDate = (resource: LearningResource): string | null =>
   resource.updatedAt
-    ? DateTime.fromMillis(resource.updatedAt).toFormat('LLL d, yyyy')
+    ? DateTime.fromMillis(resource.updatedAt, {
+        locale: getDateLocale(),
+      }).toFormat('LLL d, yyyy')
     : null;
 
 const getContextLabel = (pageId: string) =>

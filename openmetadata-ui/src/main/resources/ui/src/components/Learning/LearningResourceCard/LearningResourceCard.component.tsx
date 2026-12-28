@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../../../utils/date-time/dateLocale';
 import {
   Badge,
   BadgeColors,
@@ -66,7 +67,9 @@ export const LearningResourceCard: React.FC<LearningResourceCardProps> = ({
     : null;
 
   const formattedDate = resource.updatedAt
-    ? DateTime.fromMillis(resource.updatedAt).toFormat('LLL dd, yyyy')
+    ? DateTime.fromMillis(resource.updatedAt, {
+        locale: getDateLocale(),
+      }).toFormat('LLL dd, yyyy')
     : null;
 
   const categoryTags = getCategoryTags(resource.categories);

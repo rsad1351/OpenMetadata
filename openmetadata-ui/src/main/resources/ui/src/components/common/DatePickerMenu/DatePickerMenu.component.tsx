@@ -12,6 +12,10 @@
  */
 
 import {
+  isPersianDateLocale,
+  localizeIsoDays,
+} from '../../../utils/date-time/dateLocale';
+import {
   Box,
   Button,
   ButtonUtility,
@@ -281,14 +285,14 @@ const DatePickerMenu = ({
             allowClear,
           })}
           ellipsis={!isCustomRangeSelected}>
-          {selectedTimeRange}
+          {localizeIsoDays(selectedTimeRange)}
         </Typography>
       </Button>
       <Dropdown.Popover
         className="tw:w-auto tw:min-w-44 tw:overflow-visible"
         placement="bottom start">
         <Dropdown.Menu
-          aria-label={selectedTimeRange}
+          aria-label={localizeIsoDays(selectedTimeRange)}
           selectionMode="none"
           onAction={handleOptionClick}>
           {Object.entries(menuOptions).map(([key, value]) => (
@@ -325,7 +329,7 @@ const DatePickerMenu = ({
             onOpenChange={setIsCustomRangeOpen}>
             <RangeCalendar
               aria-label={t('label.custom-range')}
-              firstDayOfWeek="mon"
+              firstDayOfWeek={isPersianDateLocale() ? 'sat' : 'mon'}
               onChange={handleCustomDateChange}
             />
           </Popover>

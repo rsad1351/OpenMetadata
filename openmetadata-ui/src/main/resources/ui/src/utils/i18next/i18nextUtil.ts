@@ -11,20 +11,26 @@
  *  limitations under the License.
  */
 
+import { getDateLocale } from '../date-time/dateLocale';
 import i18next, { i18n as I18n, InitOptions } from 'i18next';
-import { map, upperCase } from 'lodash';
 import enUS from '../../locale/languages/en-us.json';
 import { SupportedLocales } from './LocalUtil.interface';
 
-export const languageSelectOptions = map(SupportedLocales, (value, key) => ({
-  label: `${key} - ${upperCase(value.split('-')[0])}`,
-  key: value,
-}));
+export const languageSelectOptions = [
+  {
+    label: 'English - EN',
+    key: SupportedLocales.English,
+  },
+  {
+    label: 'فارسی - FA',
+    key: SupportedLocales.Persian,
+  },
+];
 
 // Returns i18next options
 export const getInitOptions = (): InitOptions => {
   return {
-    supportedLngs: Object.values(SupportedLocales),
+    supportedLngs: [SupportedLocales.English, SupportedLocales.Persian],
     ns: ['translation', 'core'],
     defaultNS: 'translation',
     resources: {
@@ -32,7 +38,7 @@ export const getInitOptions = (): InitOptions => {
     },
     fallbackLng: ['en-US'],
     detection: {
-      order: ['querystring', 'cookie', 'navigator'],
+      order: ['cookie'],
       caches: ['cookie'], // cache user language on
     },
     interpolation: {
@@ -55,16 +61,7 @@ const BCP47_LOCALE_OVERRIDES: Partial<Record<string, string>> = {
 export const getBcp47Locale = (language: string) =>
   BCP47_LOCALE_OVERRIDES[language] ?? language;
 
-// React Aria takes the calendar and digits from the locale, as the app's own
-// date formatting does with the i18next code. Persian gets `fa-IR` for RTL,
-// pinned to the Gregorian calendar and Latin digits: plain `fa-IR` switches
-// core date pickers to the Persian calendar, which no other date in the app uses.
-const REACT_ARIA_LOCALE_OVERRIDES: Partial<Record<string, string>> = {
-  [SupportedLocales.Persian]: 'fa-IR-u-ca-gregory-nu-latn',
-};
-
-export const getReactAriaLocale = (language: string) =>
-  REACT_ARIA_LOCALE_OVERRIDES[language] ?? language;
+export const getReactAriaLocale = getDateLocale;
 
 // Resolves from the selected language, not `resolvedLanguage`, which stays on
 // the fallback until the selected locale's catalog has loaded.

@@ -31,7 +31,7 @@ import {
 } from '@openmetadata/ui-core-components/icons';
 import { AxiosError } from 'axios';
 import { CookieStorage } from 'cookie-storage';
-import { startCase, upperCase } from 'lodash';
+import { startCase } from 'lodash';
 import {
   Key,
   lazy,
@@ -521,9 +521,7 @@ const NavBar = () => {
     [navigate]
   );
 
-  const currentLanguage = i18n.language
-    ? upperCase(i18n.language.split('-')[0])
-    : '';
+  const currentLanguage = i18n.language === 'pr-PR' ? 'FA' : 'EN';
 
   const headerStyle = useMemo(
     () =>

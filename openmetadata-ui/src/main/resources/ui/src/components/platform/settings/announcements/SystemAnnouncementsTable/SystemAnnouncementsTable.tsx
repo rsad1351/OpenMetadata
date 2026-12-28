@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../../../../../utils/date-time/dateLocale';
 import {
   BadgeWithDot,
   BadgeWithIcon,
@@ -101,7 +102,9 @@ interface SystemAnnouncementsTableProps {
 // Announcements are scheduled by day, so the cell shows the day alone.
 const DateCell = ({ value }: { value: number }) => (
   <Typography className="tw:text-primary" size="text-sm">
-    {DateTime.fromMillis(value).toLocaleString(DateTime.DATE_MED)}
+    {DateTime.fromMillis(value, { locale: getDateLocale() }).toLocaleString(
+      DateTime.DATE_MED
+    )}
   </Typography>
 );
 

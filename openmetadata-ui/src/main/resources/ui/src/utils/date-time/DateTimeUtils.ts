@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from './dateLocale';
 import { capitalize, isNaN, isNil, toInteger, toNumber } from 'lodash';
 import { DateTime, Duration, ToRelativeCalendarOptions } from 'luxon';
 import {
@@ -118,7 +119,9 @@ export const formatDateTime = (date?: number, timeFormat?: '12h' | '24h') => {
     return '';
   }
   const activeFormat = timeFormat ?? getActiveTimeFormat();
-  const dateTime = DateTime.fromMillis(date, { locale: i18next.language });
+  const dateTime = DateTime.fromMillis(date, {
+    locale: getDateLocale(i18next.language),
+  });
 
   return dateTime.toFormat(
     getMappedTimeFormat(DATE_TIME_WITH_OFFSET_SHORT, activeFormat)
@@ -133,11 +136,13 @@ export const formatDate = (date?: number, supportUTC = false) => {
   if (isNil(date)) {
     return '';
   }
-  const dateTime = DateTime.fromMillis(date, { locale: i18next.language });
+  const dateTime = DateTime.fromMillis(date, {
+    locale: getDateLocale(i18next.language),
+  });
 
   return supportUTC
     ? dateTime.toUTC().toLocaleString(DateTime.DATE_MED)
-    : dateTime.setLocale(i18next.language).toLocaleString(DateTime.DATE_MED);
+    : dateTime.toLocaleString(DateTime.DATE_MED);
 };
 
 /**
@@ -148,7 +153,9 @@ export const formatMonth = (date?: number) => {
   if (isNil(date) || isNaN(date)) {
     return '';
   }
-  const dateTime = DateTime.fromMillis(date, { locale: i18next.language });
+  const dateTime = DateTime.fromMillis(date, {
+    locale: getDateLocale(i18next.language),
+  });
   if (!dateTime.isValid) {
     return '';
   }
@@ -171,7 +178,7 @@ export const formatDateTimeLong = (
   const activeFormat = timeFormat ?? getActiveTimeFormat();
 
   return DateTime.fromMillis(toNumber(timestamp), {
-    locale: i18next.language,
+    locale: getDateLocale(i18next.language),
   }).toFormat(
     getMappedTimeFormat(format ?? DATE_TIME_WITH_OFFSET_FORMAT, activeFormat)
   );
@@ -211,7 +218,7 @@ export const formatDateTimeWithTimezone = (
   }
   const activeFormat = timeFormat ?? getActiveTimeFormat();
   const dateTime = DateTime.fromMillis(timeStamp, {
-    locale: i18next.language,
+    locale: getDateLocale(i18next.language),
   });
 
   return dateTime.toLocaleString({
@@ -246,7 +253,7 @@ export const customFormatDateTime = (
   const activeFormat = timeFormat ?? getActiveTimeFormat();
 
   return DateTime.fromMillis(milliseconds, {
-    locale: i18next.language,
+    locale: getDateLocale(i18next.language),
   }).toFormat(getMappedTimeFormat(format, activeFormat));
 };
 
@@ -258,7 +265,7 @@ export const getRelativeTime = (timeStamp?: number): string => {
   return isNil(timeStamp)
     ? ''
     : DateTime.fromMillis(timeStamp, {
-        locale: i18next.language,
+        locale: getDateLocale(i18next.language),
       }).toRelative() ?? '';
 };
 
@@ -332,10 +339,12 @@ export const getRelativeCalendar = (
 ): string => {
   return capitalize(
     DateTime.fromMillis(timeStamp, {
-      locale: i18next.language,
+      locale: getDateLocale(i18next.language),
     }).toRelativeCalendar({
       base: baseTimeStamp
-        ? DateTime.fromMillis(baseTimeStamp, { locale: i18next.language })
+        ? DateTime.fromMillis(baseTimeStamp, {
+            locale: getDateLocale(i18next.language),
+          })
         : DateTime.now(),
       unit,
     }) || ''

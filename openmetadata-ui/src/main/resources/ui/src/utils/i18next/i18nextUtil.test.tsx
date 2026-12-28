@@ -16,17 +16,54 @@ import { render, screen } from '@testing-library/react';
 import i18next from 'i18next';
 import { I18nProvider, useLocale } from 'react-aria';
 import { I18nextProvider, Trans } from 'react-i18next';
-import esES from '../../locale/languages/es-es.json';
+import prPR from '../../locale/languages/pr-pr.json';
 import {
   applyDocumentLanguage,
   getCurrentLocaleForConstrue,
   getInitOptions,
   getLanguageDirection,
   getReactAriaLocale,
+  languageSelectOptions,
 } from './i18nextUtil';
 import { SupportedLocales } from './LocalUtil.interface';
 
 jest.unmock('react-i18next');
+
+describe('bilingual language policy', () => {
+  it('offers only English and Persian in the language menu', () => {
+    expect(languageSelectOptions.map(({ key }) => key)).toEqual([
+      SupportedLocales.English,
+      SupportedLocales.Persian,
+    ]);
+  });
+
+  it('supports only English and Persian in the application', () => {
+    expect(getInitOptions().supportedLngs).toEqual([
+      SupportedLocales.English,
+      SupportedLocales.Persian,
+    ]);
+  });
+
+  it('uses English as the fallback language', () => {
+    expect(getInitOptions().fallbackLng).toEqual(['en-US']);
+  });
+
+  it('detects and remembers the selected language using cookies', () => {
+    expect(getInitOptions().detection).toMatchObject({
+      order: ['cookie'],
+      caches: ['cookie'],
+    });
+  });
+
+  it('falls back to English for an unsupported language', async () => {
+    const instance = i18next.createInstance();
+
+    await instance.init({ ...getInitOptions(), lng: 'es-ES' });
+
+    expect(instance.resolvedLanguage).toBe('en-US');
+    expect(instance.t('label.table')).toBe('Table');
+  });
+});
 
 describe('i18next initialization', () => {
   it.each([
@@ -65,16 +102,21 @@ describe('i18next initialization', () => {
   it('switches application and core namespaces together', async () => {
     const instance = i18next.createInstance();
     await instance.init({ ...getInitOptions(), lng: 'en-US' });
-    instance.addResourceBundle('es-ES', 'translation', esES);
+    instance.addResourceBundle('pr-PR', 'translation', prPR);
     initCoreI18n(instance);
 
     expect(instance.t('label.table')).toBe('Table');
     expect(instance.t('label.close', { ns: 'core' })).toBe('Close');
 
-    await instance.changeLanguage('es-ES');
+    await instance.changeLanguage('pr-PR');
 
-    expect(instance.t('label.table')).toBe(esES.label.table);
-    expect(instance.t('label.close', { ns: 'core' })).toBe('Cerrar');
+    expect(instance.t('label.table')).toBe(prPR.label.table);
+    expect(instance.t('label.close', { ns: 'core' })).toBe('بستن');
+
+    await instance.changeLanguage('en-US');
+
+    expect(instance.t('label.table')).toBe('Table');
+    expect(instance.t('label.close', { ns: 'core' })).toBe('Close');
   });
 
   it('renders translated markup using the active instance', async () => {
@@ -128,7 +170,6 @@ describe('applyDocumentLanguage', () => {
 describe('getLanguageDirection', () => {
   it.each([
     [SupportedLocales.Persian, 'rtl'],
-    [SupportedLocales.العربية, 'rtl'],
     [SupportedLocales.English, 'ltr'],
   ])('resolves %s as %s', async (language, dir) => {
     const instance = i18next.createInstance();
@@ -175,9 +216,9 @@ describe('getReactAriaLocale', () => {
     }
   );
 
-  it('gives React Aria Persian as rtl on the Gregorian calendar with Latin digits', () => {
+  it('gives React Aria Persian as rtl on the Persian calendar with Persian digits', () => {
     renderProbe(SupportedLocales.Persian);
 
-    expect(screen.getByText('rtl gregory latn')).toBeInTheDocument();
+    expect(screen.getByText('rtl persian arabext')).toBeInTheDocument();
   });
 });

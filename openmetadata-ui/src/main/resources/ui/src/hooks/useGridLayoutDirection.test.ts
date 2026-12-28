@@ -58,4 +58,31 @@ describe('useGridLayoutDirection hook', () => {
     expect(container.getAttribute('dir')).toBe('ltr');
     expect(child.getAttribute('dir')).toBe('rtl');
   });
+
+  it('updates all widgets when the same i18n instance changes language', () => {
+    const second = container.cloneNode(true) as HTMLDivElement;
+    const i18n = {
+      language: 'en-US',
+      dir: (locale: string) => (locale === 'fa-IR' ? 'rtl' : 'ltr'),
+    };
+
+    document.body.appendChild(second);
+    (useTranslation as jest.Mock).mockReturnValue({ i18n });
+
+    try {
+      const { rerender } = renderHook(() => useGridLayoutDirection());
+
+      expect(child.dir).toBe('ltr');
+      i18n.language = 'pr-PR';
+      rerender();
+      expect(child.dir).toBe('rtl');
+      expect(second.dir).toBe('ltr');
+      expect(second.firstElementChild?.getAttribute('dir')).toBe('rtl');
+      i18n.language = 'en-US';
+      rerender();
+      expect(child.dir).toBe('ltr');
+    } finally {
+      second.remove();
+    }
+  });
 });

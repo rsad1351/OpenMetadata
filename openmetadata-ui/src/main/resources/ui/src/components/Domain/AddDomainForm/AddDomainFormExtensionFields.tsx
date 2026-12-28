@@ -11,6 +11,7 @@
  *  limitations under the License.
  */
 
+import { toGregorianParts } from '../../../utils/date-time/calendarDate.utils';
 import { CalendarDate } from '@internationalized/date';
 import {
   Avatar,
@@ -499,15 +500,7 @@ const DateTimeExtensionInput = ({
               : null) as DatePickerValue
           }
           onChange={(nextDate) =>
-            handleDateChange(
-              nextDate
-                ? {
-                    day: nextDate.day,
-                    month: nextDate.month,
-                    year: nextDate.year,
-                  }
-                : null
-            )
+            handleDateChange(nextDate ? toGregorianParts(nextDate) : null)
           }
         />
       )}

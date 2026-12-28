@@ -11,6 +11,46 @@
  *  limitations under the License.
  */
 
+const inlineSide = { left: 'start', right: 'end' };
+
+// Logical properties follow the closest dir, including portals and nested LTR
+// editors. Keep physical coordinates for transforms and drag/drop libraries.
+const logicalLayout = {
+  postcssPlugin: 'om-logical-layout',
+  Once(root, { result }) {
+    const file = (result.opts.from || '').replace(/\\/g, '/');
+
+    if (!/(^|\/)src\//.test(file) || file.includes('node_modules/')) {
+      return;
+    }
+
+    root.walkRules((rule) => {
+      if (/ql-|monaco-|CodeMirror|react-flow|react-grid-|\[dir|\b(rtl|ltr)\b/.test(rule.selector)) {
+        return;
+      }
+
+      rule.each((decl) => {
+        if (decl.type !== 'decl') {
+          return;
+        }
+
+        const { prop, value } = decl;
+
+        if (prop === 'text-align' && /^(left|right)$/.test(value)) {
+          decl.value = inlineSide[value];
+        } else if (prop === 'float' && /^(left|right)$/.test(value)) {
+          decl.value = 'inline-' + inlineSide[value];
+        } else {
+          decl.prop = prop.replace(
+            /^(margin|padding|scroll-margin|scroll-padding|border)-(left|right)(?=-|$)/,
+            (_, name, side) => name + '-inline-' + inlineSide[side]
+          );
+        }
+      });
+    });
+  },
+};
+
 module.exports = {
-  plugins: [require('autoprefixer')],
+  plugins: [logicalLayout, require('autoprefixer')],
 };

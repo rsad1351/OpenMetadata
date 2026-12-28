@@ -10,13 +10,22 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { toGregorianParts } from '../../../../../utils/date-time/calendarDate.utils';
 import { CalendarDate } from '@internationalized/date';
 import { Box, DatePicker, TimePicker } from '@openmetadata/ui-core-components';
 import { DateTime } from 'luxon';
 import { FormEvent, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReportDirty } from '../../../../../hooks/common/useReportDirty';
-import { formatCustomPropertyDateTime } from '../../../../../utils/CustomProperty.utils';
+import {
+  getDateLocale,
+  isPersianDateLocale,
+} from '../../../../../utils/date-time/dateLocale';
+import {
+  formatCustomPropertyDateTime,
+  getCustomPropertyLuxonFormat,
+  parseCustomPropertyDateTime,
+} from '../../../../../utils/CustomProperty.utils';
 import {
   CustomPropertyRenderer,
   PropertyEditProps,
@@ -40,10 +49,28 @@ const TIME_CP = 'time-cp';
 const toPickerDate = ({ year, month, day }: DateParts) =>
   new CalendarDate(year, month, day) as unknown as PickerDate;
 
+const displayValue = (
+  property: PropertyViewProps['property'],
+  value: unknown
+) => {
+  const type = property.propertyType.name ?? DATE_CP;
+  const config = property.customPropertyConfig?.config;
+  if (!isPersianDateLocale() || type === TIME_CP || typeof value !== 'string') {
+    return String(value);
+  }
+  const parsed = parseCustomPropertyDateTime(value, type, config);
+
+  return parsed.isValid
+    ? parsed
+        .setLocale(getDateLocale())
+        .toFormat(getCustomPropertyLuxonFormat(type, config))
+    : value;
+};
+
 const DatePropertyView = ({ property, value }: PropertyViewProps) => (
   <PropertyValueChip
     icon={getPropertyTypeMeta(property.propertyType.name).icon}>
-    {String(value)}
+    {displayValue(property, value)}
   </PropertyValueChip>
 );
 
@@ -97,9 +124,7 @@ const DatePropertyEdit = ({
               onChange={(date) =>
                 setState((prev) => ({
                   ...prev,
-                  date: date
-                    ? { year: date.year, month: date.month, day: date.day }
-                    : null,
+                  date: date ? toGregorianParts(date) : null,
                 }))
               }
             />
@@ -131,10 +156,13 @@ export const datePropertyRenderer: CustomPropertyRenderer = {
   Edit: DatePropertyEdit,
   getEmptyHint: (property, t) =>
     t('message.example-value', {
-      value: formatCustomPropertyDateTime(
-        DateTime.now(),
-        property.propertyType.name ?? DATE_CP,
-        property.customPropertyConfig?.config
+      value: displayValue(
+        property,
+        formatCustomPropertyDateTime(
+          DateTime.now(),
+          property.propertyType.name ?? DATE_CP,
+          property.customPropertyConfig?.config
+        )
       ),
     }),
 };

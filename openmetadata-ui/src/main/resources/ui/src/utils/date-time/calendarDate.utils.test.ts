@@ -10,7 +10,9 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { CalendarDate, PersianCalendar } from '@internationalized/date';
 import {
+  toGregorianParts,
   dateValueToEndOfDayMillis,
   getPastDaysRange,
   millisToDateValue,
@@ -48,5 +50,15 @@ describe('dateValueToEndOfDayMillis', () => {
       23, 59, 59,
     ]);
     expect(new Date(endTs + 1).getDate()).toBe(16);
+  });
+});
+
+it('preserves the Gregorian storage day for a Persian calendar selection', () => {
+  expect(
+    toGregorianParts(new CalendarDate(new PersianCalendar(), 1404, 1, 1))
+  ).toEqual({
+    year: 2025,
+    month: 3,
+    day: 21,
   });
 });

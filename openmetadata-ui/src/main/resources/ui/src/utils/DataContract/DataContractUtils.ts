@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../date-time/dateLocale';
 import { dump } from 'js-yaml';
 import { isEmpty, omit } from 'lodash';
 import { DateTime } from 'luxon';
@@ -350,9 +351,9 @@ export const generateMonthTickPositions = (
     // Group runs in the same timezone `formatMonth` renders in (luxon's default
     // zone, i.e. the browser's local zone) so tick selection and the month name
     // painted on each tick agree, even for runs near a UTC month boundary.
-    const monthKey = DateTime.fromMillis(item.displayTimestamp).toFormat(
-      'yyyy-MM'
-    );
+    const monthKey = DateTime.fromMillis(item.displayTimestamp, {
+      locale: getDateLocale(),
+    }).toFormat('yyyy-MM');
     if (!uniqueMonths.has(monthKey)) {
       uniqueMonths.add(monthKey);
       // Use the first occurrence of each month as the tick position

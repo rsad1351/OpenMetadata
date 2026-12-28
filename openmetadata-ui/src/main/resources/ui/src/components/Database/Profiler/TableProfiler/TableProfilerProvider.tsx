@@ -10,6 +10,7 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { getDateLocale } from '../../../../utils/date-time/dateLocale';
 import {
   Column,
   DateType,
@@ -197,12 +198,15 @@ export const TableProfilerProvider = ({
         value: profile?.createDateTime
           ? DateTime.fromJSDate(new Date(profile?.createDateTime))
               .toUTC()
+              .setLocale(getDateLocale())
               .toLocaleString(DateTime.DATE_MED)
           : '--',
         extra: profile?.timestamp
           ? `${t('label.last-updated')}: ${DateTime.fromJSDate(
               new Date(profile?.timestamp)
-            ).toLocaleString(DateTime.DATETIME_MED)}`
+            )
+              .setLocale(getDateLocale())
+              .toLocaleString(DateTime.DATETIME_MED)}`
           : undefined,
         icon: DateType,
       },

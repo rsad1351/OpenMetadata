@@ -10,13 +10,14 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+import { DatePicker, parseDate } from '@openmetadata/ui-core-components';
 import type { DateTimeWidgetProps } from '@react-awesome-query-builder/ui';
 import moment from 'moment';
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// DateInput from @openmetadata/ui-core-components is not publicly exported and requires @internationalized/date
-// CalendarDate objects, which are incompatible with the query builder's string-based date values.
+import { isPersianDateLocale } from '../date-time/dateLocale';
+
 const classNameValue =
   'tw:w-full tw:min-w-0 ' +
   'tw:rounded-lg tw:bg-primary tw:px-3 tw:py-2 tw:text-sm tw:text-primary ' +
@@ -81,6 +82,48 @@ const OMDateWidget: FC<DateTimeWidgetProps> = ({
       setValue(moment(nativeValue, nativeFormat).format(storedFormat));
     }
   };
+
+  if (kind !== 'time' && isPersianDateLocale()) {
+    // Core renders a Persian calendar but returns the equivalent ISO day.
+    const day = parsed?.isValid() ? parsed.format(NATIVE_FORMATS.date) : '';
+    const time = parsed?.isValid()
+      ? parsed.format(NATIVE_FORMATS.time)
+      : '00:00:00';
+
+    return (
+      <div className="tw:flex tw:w-full tw:min-w-0 tw:flex-col tw:gap-1">
+        <DatePicker
+          fullWidth
+          aria-label={placeholder ?? t('label.value')}
+          data-testid={`query-date-value-${delta}`}
+          isDisabled={readonly}
+          placeholder={placeholder}
+          triggerVariant="input"
+          value={day ? parseDate(day) : null}
+          onChange={(selected) => {
+            const iso = selected?.toString();
+
+            handleChange(
+              iso && kind === 'datetime' ? `${iso}T${time}` : iso ?? ''
+            );
+          }}
+        />
+        {kind === 'datetime' && (
+          <input
+            aria-label={t('label.time')}
+            className={classNameValue}
+            disabled={readonly || !day}
+            step={1}
+            type="time"
+            value={day ? time : ''}
+            onChange={(event) =>
+              handleChange(`${day}T${event.target.value || '00:00:00'}`)
+            }
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <input
